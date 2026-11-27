@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GhostBudget — Exorcise Your Spending</title>
+<meta name="description" content="GhostBudget is a haunted personal budget tracker. Unused subscriptions appear as ghosts — exorcise them and see exactly how much money you save.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="ghost-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4C18 4 8 15 8 29v27c0 2 2.6 3.2 4.4 2L18 54l4 4c1.2 1.2 3.2 1.2 4.4 0l5.6-5.6 5.6 5.6c1.2 1.2 3.2 1.2 4.4 0l4-4 5.6 4c1.8 1.2 4.4 0 4.4-2V29C56 15 46 4 32 4Z" fill="#e8e4f5"/><circle cx="23" cy="28" r="4" fill="#171221"/><circle cx="41" cy="28" r="4" fill="#171221"/><ellipse cx="32" cy="40" rx="4" ry="5.5" fill="#171221"/></svg>
+    <div>
+      <h1>GhostBudget</h1>
+      <p class="tagline">Exorcise your spending. Keep your money.</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <label class="currency-label">Currency
+      <select id="currencySelect" aria-label="Currency">
+        <option value="USD">USD $</option>
+        <option value="IDR">IDR Rp</option>
+        <option value="EUR">EUR €</option>
+        <option value="GBP">GBP £</option>
+      </select>
+    </label>
+    <button id="demoBtn" class="btn btn-ghost" type="button">Summon demo data</button>
+    <button id="exportBtn" class="btn btn-ghost" type="button">Export</button>
+    <button id="importBtn" class="btn btn-ghost" type="button">Import</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="GhostBudget sections">
+  <button class="tab active" data-tab="overview" role="tab" aria-selected="true" type="button">Overview</button>
+  <button class="tab" data-tab="transactions" role="tab" aria-selected="false" type="button">Transactions</button>
+  <button class="tab" data-tab="ghosts" role="tab" aria-selected="false" type="button">Ghosts <span id="ghostCountBadge" class="badge">0</span></button>
+  <button class="tab" data-tab="mansion" role="tab" aria-selected="false" type="button">The Mansion</button>
+</nav>
+
+<main>
+  <!-- ============ OVERVIEW ============ -->
+  <section id="tab-overview" class="panel active" role="tabpanel">
+    <div class="cards">
+      <div class="card balance-card">
+        <span class="card-label">Balance (this month)</span>
+        <strong id="balanceValue" class="big-number">$0</strong>
+        <span id="balanceNote" class="card-sub">No transactions yet.</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Income this month</span>
+        <strong id="incomeValue" class="big-number income">$0</strong>
+        <span class="card-sub" id="incomeCount">0 entries</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Expenses this month</span>
+        <strong id="expenseValue" class="big-number expense">$0</strong>
+        <span class="card-sub" id="expenseCount">0 entries</span>
+      </div>
+      <div class="card haunt-card">
+        <span class="card-label">Ghosts are draining</span>
+        <strong id="ghostDrainValue" class="big-number ghost">$0<span class="per">/mo</span></strong>
+        <span class="card-sub" id="ghostDrainYear">$0 per year — exorcise them!</span>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>Where the money went</h2>
+        <div id="donutWrap" class="donut-wrap"></div>
+        <ul id="donutLegend" class="legend"></ul>
+      </div>
+      <div class="card">
+        <h2>Last 6 months</h2>
+        <div id="barsWrap" class="bars-wrap"></div>
+        <p class="hint">Violet bars are income, orange bars are expenses.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Recent activity</h2>
+      <ul id="recentList" class="tx-list"></ul>
+    </div>
+  </section>
+
+  <!-- ============ TRANSACTIONS ============ -->
+  <section id="tab-transactions" class="panel" role="tabpanel">
+    <div class="card">
+      <h2>Add a transaction</h2>
+      <form id="txForm" class="form-grid">
+        <label>Type
+          <select id="txType"><option value="expense">Expense</option><option value="income">Income</option></select>
+        </label>
+        <label>Amount
+          <input id="txAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="25.00" required>
+        </label>
+        <label>Category
+          <select id="txCategory"></select>
+        </label>
+        <label>Date
+          <input id="txDate" type="date" required>
+        </label>
+        <label class="span-2">Note
+          <input id="txNote" type="text" maxlength="80" placeholder="e.g. Weekly groceries">
+        </label>
+        <button class="btn btn-primary span-2" type="submit">Add transaction</button>
+      </form>
+      <p id="txError" class="form-error" role="alert" hidden></p>
+    </div>
+    <div class="card">
+      <h2>All transactions</h2>
+      <div class="filters">
+        <select id="filterType" aria-label="Filter by type">
+          <option value="all">All types</option><option value="income">Income</option><option value="expense">Expense</option>
+        </select>
+        <select id="filterCategory" aria-label="Filter by category"><option value="all">All rooms</option></select>
+        <input id="filterSearch" type="search" placeholder="Search notes…" aria-label="Search notes">
+      </div>
+      <ul id="txList" class="tx-list"></ul>
+      <p id="txEmpty" class="hint" hidden>No transactions match. Add one above — or summon the demo data.</p>
+    </div>
+  </section>
+
+  <!-- ============ GHOSTS ============ -->
+  <section id="tab-ghosts" class="panel" role="tabpanel">
+    <div class="card ghost-intro">
+      <h2>The ghosts in your wallet</h2>
+      <p>Every subscription you pay for but barely use is a ghost: it keeps charging you, quietly, month after month. Exorcise it and the money stays with you. The meter below shows exactly what your ghosts cost you every year.</p>
+      <div class="ghost-meter">
+        <div class="ghost-meter-fill" id="ghostMeterFill" style="width:0%"></div>
+      </div>
+      <p class="ghost-meter-label"><strong id="ghostMeterText">$0 / year</strong> drained by <span id="ghostActiveCount">0</span> active ghosts</p>
+    </div>
+    <div class="card">
+      <h2>Bind a new ghost</h2>
+      <form id="ghostForm" class="form-grid">
+        <label>Service name
+          <input id="ghostName" type="text" maxlength="40" placeholder="e.g. Streaming service" required>
+        </label>
+        <label>Cost per period
+          <input id="ghostAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="12.99" required>
+        </label>
+        <label>Billing period
+          <select id="ghostPeriod"><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select>
+        </label>
+        <label>Next charge date
+          <input id="ghostNext" type="date" required>
+        </label>
+        <label class="span-2">Room (category)
+          <select id="ghostCategory"></select>
+        </label>
+        <button class="btn btn-primary span-2" type="submit">Bind ghost</button>
+      </form>
+      <p id="ghostError" class="form-error" role="alert" hidden></p>
+    </div>
+    <div class="card">
+      <h2>Active ghosts</h2>
+      <ul id="ghostList" class="ghost-list"></ul>
+      <p id="ghostEmpty" class="hint" hidden>No ghosts bound. Lucky you — or add a subscription above to see the haunting.</p>
+    </div>
+    <div class="card">
+      <h2>Banished <span class="muted">(exorcised)</span></h2>
+      <ul id="banishedList" class="ghost-list"></ul>
+      <p id="banishedEmpty" class="hint">Nothing banished yet. Every exorcism lands here, with the money it saved you.</p>
+      <p class="hint" id="banishedTotal"></p>
+    </div>
+  </section>
+
+  <!-- ============ MANSION ============ -->
+  <section id="tab-mansion" class="panel" role="tabpanel">
+    <div class="card">
+      <h2>The mansion — one room per category</h2>
+      <p>Set a monthly budget for each room. Spend under 70% and the room stays calm. Cross 70% and it starts stirring. Cross 100% and the room is <strong>possessed</strong> — time to exorcise some spending.</p>
+    </div>
+    <div id="roomGrid" class="room-grid"></div>
+  </section>
+</main>
+
+<footer>
+  <p>GhostBudget — built for Kiroween 2026 (Costume Contest). Your data never leaves this browser: everything is stored in localStorage on your own device.</p>
+  <button id="wipeBtn" class="btn btn-danger" type="button">Banish all data</button>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="confirmOverlay" class="overlay" hidden>
+  <div class="dialog" role="alertdialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle">Exorcise this ghost?</h2>
+    <p id="confirmText"></p>
+    <div class="dialog-actions">
+      <button id="confirmYes" class="btn btn-primary" type="button">Exorcise it</button>
+      <button id="confirmNo" class="btn btn-ghost" type="button">Keep haunting</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

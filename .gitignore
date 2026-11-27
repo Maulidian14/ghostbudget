@@ -1,0 +1,17 @@
+# GhostBudget ignores
+# Dependencies (there are none by design, but keep the rule anyway)
+node_modules/
+
+# OS artefacts
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Scratch
+/tmp
+
+# NOTE: .kiro is INTENTIONALLY NOT ignored.
+# Kiroween rules require the .kiro directory (specs, steering, hooks,
+# agents, MCP settings) to be committed with the submission.
