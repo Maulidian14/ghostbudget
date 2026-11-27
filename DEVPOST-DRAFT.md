@@ -124,7 +124,7 @@ directory is committed with the project on purpose.
 
 ## Links
 
-- **Repository:** [GitHub repo link — add before submitting]
-- **Live demo (GitHub Pages):** [Pages link — add before submitting]
-- **Demo video:** [link — add before submitting]
-- **Blog post:** [link — add before submitting]
+- **Repository:** https://github.com/Maulidian14/ghostbudget
+- **Live demo (GitHub Pages):** https://maulidian14.github.io/ghostbudget/
+- **Demo video:** file `demo/ghostbudget-demo.mp4` in the repo (70 seconds, English narration) — upload to YouTube (public) and paste the link here before submitting.
+- **Blog post:** [link — publish the build-log post and add the link before submitting]

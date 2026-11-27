@@ -95,7 +95,7 @@ modules and the service worker need `http(s)://`, so use a server.)
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, choose **Deploy from a branch**,
    branch `main`, folder `/ (root)`.
-4. Save — the app is live at `https://<your-username>.github.io/<repo>/`.
+4. Save — the app is live at `https://maulidian14.github.io/ghostbudget/`.
 
 There is nothing to build, so no build command or output directory is
 needed. The `.kiro` directory is committed on purpose (see below).
@@ -106,7 +106,7 @@ needed. The `.kiro` directory is committed on purpose (see below).
 npm test
 ```
 
-This runs Node's built-in test runner (`node --test tests/`) over the
+This runs Node's built-in test runner (`node --test tests/app.test.mjs`) over the
 pure logic in `js/logic.js`. The suite covers totals, ghost math
 (next-charge dates, yearly savings), budget status boundaries, currency
 formatting, and CSV round-trips — including property-based checks such

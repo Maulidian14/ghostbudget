@@ -183,10 +183,11 @@ function renderGhosts() {
     const when = d < 0 ? `charged ${-d} day${-d === 1 ? '' : 's'} ago`
       : d === 0 ? 'charges TODAY'
       : `charges in ${d} day${d === 1 ? '' : 's'}`;
+    const soon = d >= 0 && d <= 7;
     const per = g.period === 'monthly' ? '/month' : '/year';
-    return `<li class="ghost-item" data-ghost="${g.id}">
+    return `<li class="ghost-item${soon ? ' charging-soon' : ''}" data-ghost="${g.id}">
       <span class="ghost-icon" aria-hidden="true"><svg viewBox="0 0 64 64" width="24" height="24"><path d="M32 4C18 4 8 15 8 29v27c0 2 2.6 3.2 4.4 2L18 54l4 4c1.2 1.2 3.2 1.2 4.4 0l5.6-5.6 5.6 5.6c1.2 1.2 3.2 1.2 4.4 0l4-4 5.6 4c1.8 1.2 4.4 0 4.4-2V29C56 15 46 4 32 4Z" fill="#e8e4f5"/><circle cx="23" cy="28" r="4" fill="#171221"/><circle cx="41" cy="28" r="4" fill="#171221"/><ellipse cx="32" cy="40" rx="4" ry="5.5" fill="#171221"/></svg></span>
-      <span class="ghost-main"><span class="ghost-name">${esc(g.name)}</span><br>
+      <span class="ghost-main"><span class="ghost-name">${esc(g.name)}</span>${soon ? ' <span class="soon-tag">Charges soon</span>' : ''}<br>
       <span class="ghost-meta">${esc(c.room)} · ${when} · next: ${esc(g.nextCharge)}</span></span>
       <span class="ghost-cost"><strong>${money(Number(g.amount))}${per}</strong>
       <span class="saved">${money(exorcismSavings(g))}/yr if banished</span></span>
